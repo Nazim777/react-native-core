@@ -1,35 +1,42 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { Redirect, Tabs } from "expo-router";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useAuth } from "@/context/auth.context";
+import { ActivityIndicator } from "react-native";
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+type IconName = React.ComponentProps<typeof Ionicons>["name"];
+export default function RootLayout() {
+  const { user, loading } = useAuth();
+  if (loading) return <ActivityIndicator size="large" />;
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+  if (!user) {
+    return <Redirect href="/login" />;
+  }
   return (
     <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
+      screenOptions={({ route }) => ({
+        tabBarIcon: ({ color, size }) => {
+          let iconName: IconName;
+
+          if (route.name === "index") {
+            iconName = "home";
+          } else if (route.name === "profile") {
+            iconName = "person";
+          } else if (route.name === "cart") {
+            iconName = "cart";
+          } else if (route.name === "favorites") {
+            iconName = "heart";
+          } else {
+            iconName = "alert";
+          }
+
+          return <Ionicons name={iconName} size={size} color={color} />;
+        },
+      })}
+    >
+      <Tabs.Screen name="index" options={{ title: "Home" }} />
+      <Tabs.Screen name="cart" options={{ title: "Cart" }} />
+      <Tabs.Screen name="favorites" options={{ title: "Favorites" }} />
+      <Tabs.Screen name="profile" options={{ title: "Profile" }} />
     </Tabs>
   );
 }
